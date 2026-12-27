@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070d0a'/%3E%3Crect x='7' y='7' width='7' height='7' rx='2' fill='%23c6f26a'/%3E%3Crect x='18' y='7' width='7' height='7' rx='2' fill='%23a8e063'/%3E%3Crect x='7' y='18' width='7' height='7' rx='2' fill='%235fe0b0'/%3E%3Crect x='18' y='18' width='7' height='7' rx='2' fill='%23c6f26a'/%3E%3C/svg%3E">
-<title>生长 · 细胞生命实验</title>
+<title>生长 · 生态缸实验</title>
 <style>
   :root{
     --bg:#060a08;
@@ -73,10 +73,11 @@
     margin:0;
     font-family:var(--display);
     font-weight:500;
-    font-size:clamp(34px,4.6vw,56px);
-    line-height:1;
+    font-size:clamp(58px,8.4vw,104px);
+    line-height:.82;
     letter-spacing:.02em;
   }
+  h1 .dot{color:var(--lime)}
   .lede{
     max-width:400px;
     margin:0 0 6px;
@@ -159,6 +160,7 @@
     inset:0;
     width:100%;
     height:100%;
+    touch-action:none;
     display:block;
     cursor:crosshair;
   }
@@ -436,6 +438,15 @@
     background:linear-gradient(90deg,hsl(74 92% 74%),hsl(126 76% 58%),hsl(178 54% 44%));
     box-shadow:0 0 14px rgba(120,230,150,.25);
   }
+  .legend-inline .bar.energy{
+    background:linear-gradient(90deg,hsl(12 100% 71%),hsl(48 90% 66%),hsl(74 92% 74%));
+    box-shadow:0 0 14px rgba(255,180,110,.22);
+  }
+  .legend-inline.sub{margin-top:9px;padding-top:0;border-top:none}
+  .legend-inline .bar.resource{
+    background:linear-gradient(90deg,hsl(196 22% 8%),hsl(196 30% 16%),hsl(196 40% 24%));
+    box-shadow:inset 0 0 0 1px rgba(160,220,235,.18);
+  }
 
   footer{
     display:flex;
@@ -468,32 +479,39 @@
     .panel-block:first-child,.panel-block.rules{grid-column:auto}
     .hint{font-size:10.5px;padding:6px 11px}
   }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms!important;animation-iteration-count:1!important;
+      transition-duration:.001ms!important;scroll-behavior:auto!important;
+    }
+    .status i{animation:none!important}
+  }
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="masthead">
     <div>
-      <p class="eyebrow">Cellular growth · round by round</p>
-      <h1>生长</h1>
+      <p class="eyebrow">Ecosystem tank · round by round</p>
+      <h1>生长<span class="dot">。</span></h1>
     </div>
     <p class="lede">
-      每一株生命都望向身边的<strong>八个格子</strong>：不孤独，也不拥挤，便留下来，
-      并在附近的空白处悄悄播下<strong>一格新的自己</strong>。一轮，又一轮。
+      每一株生命都在从脚下的格子<strong>摄取资源</strong>，把养分换成能量；能量先要拿来维持自己，
+      够多才有力气<strong>付出代价</strong>繁殖下一代；死去的个体把一部分身体<strong>还给环境</strong>。一轮，又一轮。
     </p>
   </header>
 
   <section class="layout">
     <div class="board-card">
       <div class="board-bar">
-        <div class="readout"><span>世代</span><b id="cycleVal">01</b></div>
         <div class="readout"><span>轮次</span><b id="roundVal">000</b></div>
         <div class="readout"><span>存活</span><b id="popVal" class="accent">0</b></div>
         <div class="readout"><span>覆盖率</span><b id="fillVal">0%</b></div>
+        <div class="readout"><span>环境资源</span><b id="resourceVal">—</b></div>
         <div class="status" id="status"><i></i><span id="statusText">运行中</span></div>
       </div>
       <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="board" aria-label="生命生长的格子棋盘，可点击或拖动来添加与擦除生命"></canvas>
+        <canvas id="board" tabindex="0" aria-label="生命生长的格子棋盘，可点击或拖动来添加与擦除生命"></canvas>
         <div class="vignette"></div>
         <div class="toast" id="toast"></div>
         <div class="hint" id="hint">点击或拖动格子 · 亲手播下生命</div>
@@ -507,7 +525,7 @@
         </button>
         <div class="btn-row">
           <button class="btn" id="stepBtn">下一轮 <kbd>N</kbd></button>
-          <button class="btn" id="seedBtn">随机播种</button>
+          <button class="btn" id="seedBtn">随机投放</button>
           <button class="btn" id="clearBtn">清空</button>
         </div>
         <label class="speed" for="speed">
@@ -515,71 +533,87 @@
           <input id="speed" type="range" min="0" max="100" value="55">
         </label>
         <div class="presets">
-          <span class="label">示例</span>
-          <button class="chip" data-preset="block">四方</button>
-          <button class="chip" data-preset="glider">滑翔者</button>
-          <button class="chip" data-preset="cluster">群落</button>
+          <span class="label">场景</span>
+          <button class="chip" data-preset="pioneer">先锋</button>
+          <button class="chip" data-preset="uniform">均匀</button>
+          <button class="chip" data-preset="cluster">聚集</button>
+          <button class="chip" data-preset="fertile">富营养</button>
+          <button class="chip" data-preset="oligotrophic">贫营养</button>
         </div>
         <label class="toggle-row" for="reseedToggle">
           <input type="checkbox" id="reseedToggle" checked>
           <span class="track"></span>
-          <span>灭绝后自动萌发新生命</span>
+          <span>外来迁入 · 空缸后允许外部个体进入</span>
         </label>
       </div>
 
       <div class="panel-block">
         <div class="block-title">族群动态</div>
         <div class="stat-grid">
-          <div class="stat birth"><span>新生</span><b id="birthVal">0</b></div>
-          <div class="stat death"><span>消亡</span><b id="deathVal">0</b></div>
+          <div class="stat birth"><span>本轮新生</span><b id="birthVal">0</b></div>
+          <div class="stat death"><span>本轮消亡</span><b id="deathVal">0</b></div>
         </div>
         <canvas id="spark"></canvas>
         <div class="legend-inline">
-          <span>新生细胞</span><div class="bar"></div><span>年长细胞</span>
+          <span>能量</span><div class="bar energy"></div><span>低 → 高</span>
+        </div>
+        <div class="legend-inline sub">
+          <span>资源</span><div class="bar resource"></div><span>贫 → 富</span>
         </div>
       </div>
 
       <div class="panel-block rules">
-        <div class="block-title">生长的规则</div>
+        <div class="block-title">生态规则</div>
         <div class="rule">
-          <span class="rule-key ok">2–3</span>
-          <div><b>留下</b><small>邻居两到三个，位置安稳，继续存活。</small></div>
+          <span class="rule-key ok">×0.85</span>
+          <div><b>摄食</b><small>每轮从所在格摄取最多 0.14 资源，其中 85% 转化为能量；资源不够时吃光为止。</small></div>
         </div>
         <div class="rule">
-          <span class="rule-key birth">＋1</span>
-          <div><b>繁衍</b><small>存活时，在附近空白处随机添一格。</small></div>
+          <span class="rule-key birth">0.68</span>
+          <div><b>繁殖</b><small>能量超过 0.68 且身边有空位时繁殖；亲代付出 0.42 能量，子代只拿到其中一部分。</small></div>
         </div>
         <div class="rule">
-          <span class="rule-key bad">&gt;3</span>
-          <div><b>拥挤</b><small>邻居超过三个，空间不足，消散。</small></div>
+          <span class="rule-key bad">0.035</span>
+          <div><b>维持与衰老</b><small>每轮固定消耗 0.035 能量，耗尽即饿死；年龄越大，随机死亡的风险越高。</small></div>
         </div>
         <div class="rule">
-          <span class="rule-key bad">&lt;2</span>
-          <div><b>孤独</b><small>邻居少于两个，无法维系，消散。</small></div>
+          <span class="rule-key ok">归还</span>
+          <div><b>分解</b><small>死亡的个体把结构物质留在所在格，剩余能量按 65% 还给环境，衰退之后仍能恢复。</small></div>
+        </div>
+        <div class="rule">
+          <span class="rule-key birth">12</span>
+          <div><b>外来迁入</b><small>空缸持续 12 轮后，从外部迁入 8 个个体，不清空已经积累的资源。</small></div>
         </div>
       </div>
     </aside>
   </section>
 
   <footer>
-    <span><b>空格</b> 播放/暂停 · <b>N</b> 下一轮 · <b>R</b> 随机播种 · <b>C</b> 清空</span>
-    <span>边界首尾相连，生命不会因边缘而孤独</span>
+    <span><b>空格</b> 播放/暂停 · <b>N</b> 下一轮 · <b>R</b> 随机投放 · <b>C</b> 清空</span>
+    <span>边界首尾相连 · 资源在格子间扩散，被摄取，也被归还</span>
   </footer>
 </main>
 
+<script src="ecosystem.js"></script>
 <script>
 (() => {
   'use strict';
+
+  const tank = window.EcoTank;
+  if (!tank) {
+    document.getElementById('statusText').textContent = '生态模型未加载';
+    return;
+  }
 
   const canvas = document.getElementById('board');
   const ctx = canvas.getContext('2d');
   const wrap = document.getElementById('canvasWrap');
   const spark = document.getElementById('spark');
 
-  const cycleEl = document.getElementById('cycleVal');
   const roundEl = document.getElementById('roundVal');
   const popEl = document.getElementById('popVal');
   const fillEl = document.getElementById('fillVal');
+  const resourceEl = document.getElementById('resourceVal');
   const birthEl = document.getElementById('birthVal');
   const deathEl = document.getElementById('deathVal');
   const statusEl = document.getElementById('status');
@@ -590,6 +624,7 @@
   const speedInput = document.getElementById('speed');
   const speedLabel = document.getElementById('speedLabel');
   const hint = document.getElementById('hint');
+  const immigrationToggle = document.getElementById('reseedToggle');
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = document.documentElement.clientWidth < 720;
@@ -597,20 +632,21 @@
   const ROWS = mobile ? 26 : 40;
   const N = COLS * ROWS;
 
-  const alive = new Uint8Array(N);
-  const age = new Uint16Array(N);
+  const sim = tank.createSimulation({
+    cols: COLS,
+    rows: ROWS,
+    rng: tank.createRng((Date.now() ^ 0x5f356495) >>> 0),
+    immigration: true
+  });
+
+  // 模型内部的型化数组是原地更新的，这里直接持有引用
+  const alive = sim.alive;
+  const energy = sim.energy;
+
   const spawnT = new Float32Array(N);
   const fadeT = new Float32Array(N);
-  const counts = new Uint8Array(N);
-  const nextAlive = new Uint8Array(N);
-  const birthFlag = new Uint8Array(N);
-  const birthList = new Int32Array(N);
+  const snapshot = new Uint8Array(N);
 
-  let round = 0;
-  let cycle = 1;
-  let births = 0;
-  let deaths = 0;
-  let pop = 0;
   let playing = !reducedMotion;
   let stepMs = 380;
   let acc = 0;
@@ -620,14 +656,17 @@
   let hover = -1;
   let history = [];
   let hintTimer = 0;
-  let reseedTimer = 0;
-  let reseedPending = false;
-  let autoReseed = true;
+  let immigrationOn = true;
+  let bgDirty = true;
 
   wrap.style.aspectRatio = COLS + ' / ' + ROWS;
 
   /* ---------- sprites ---------- */
 
+  /* 能量档位色带与「低能量→高能量」图例一致：珊瑚 → 黄 → 黄绿。
+     映射区间取「出生储备 0.26 以下 → 繁殖阈值 0.68 以上」，让常见能量区间占满整条色带。 */
+  const EN_FLOOR = 0.12;
+  const EN_SPAN = 0.68;
   const BANDS = 16;
   const sprites = [];
 
@@ -665,7 +704,28 @@
 
   for (let i = 0; i < BANDS; i++) {
     const t = i / (BANDS - 1);
-    sprites.push(makeSprite(74 + t * 104, 92 - t * 38, 74 - t * 30));
+    sprites.push(makeSprite(12 + t * 62, 100 - t * 8, 71 + t * 3));
+  }
+
+  /* ---------- 资源培养基底 ---------- */
+
+  const bgCanvas = document.createElement('canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+
+  function paintSubstrate() {
+    if (!bgDirty || !cssW || !cssH) return;
+    bgCanvas.width = Math.round(cssW * dpr);
+    bgCanvas.height = Math.round(cssH * dpr);
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgCtx.clearRect(0, 0, cssW, cssH);
+    for (let i = 0; i < N; i++) {
+      const res = Math.max(0, Math.min(1, sim.resource[i]));
+      const r = (i / COLS) | 0;
+      const c = i % COLS;
+      bgCtx.fillStyle = 'hsl(194, ' + (18 + res * 14).toFixed(1) + '%, ' + (5 + res * 11).toFixed(1) + '%)';
+      bgCtx.fillRect(c * cellW, r * cellH, cellW + 0.5, cellH + 0.5);
+    }
+    bgDirty = false;
   }
 
   /* ---------- sizing ---------- */
@@ -681,7 +741,9 @@
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgDirty = true;
     drawSpark();
+    requestFrame();
   }
 
   new ResizeObserver(resize).observe(wrap);
@@ -696,19 +758,19 @@
     return 1 - Math.pow(1 - t, 3);
   }
 
-  function recount() {
-    let p = 0;
-    for (let i = 0; i < N; i++) if (alive[i]) p++;
-    pop = p;
+  function pct(ratio) {
+    const v = ratio * 100;
+    if (v > 0 && v < 1) return '<1%';
+    return Math.round(v) + '%';
   }
 
   function updateHud() {
-    cycleEl.textContent = String(cycle).padStart(2, '0');
-    roundEl.textContent = String(round).padStart(3, '0');
-    popEl.textContent = pop;
-    fillEl.textContent = Math.round(pop / N * 100) + '%';
-    birthEl.textContent = births;
-    deathEl.textContent = deaths;
+    roundEl.textContent = String(sim.round).padStart(3, '0');
+    popEl.textContent = sim.population;
+    fillEl.textContent = pct(sim.population / N);
+    resourceEl.textContent = pct(sim.resourceAverage);
+    birthEl.textContent = sim.lastBirths;
+    deathEl.textContent = sim.lastDeaths;
     statusEl.classList.toggle('paused', !playing);
     statusText.textContent = playing ? '运行中' : '已暂停';
     playIcon.textContent = playing ? '❚❚' : '▶';
@@ -716,8 +778,7 @@
   }
 
   function pushHistory() {
-    history.push(pop);
-    if (history.length > 140) history.shift();
+    history.push(sim.population);
     drawSpark();
   }
 
@@ -729,184 +790,73 @@
     showToast.timer = setTimeout(() => toast.classList.remove('show'), ms || 2600);
   }
 
-  function clearGrid() {
-    alive.fill(0);
-    age.fill(0);
-    spawnT.fill(0);
+  function resetVisuals(populated) {
     fadeT.fill(0);
-    round = 0;
-    births = 0;
-    deaths = 0;
-    pop = 0;
+    for (let i = 0; i < N; i++) {
+      const on = alive[i] ? 1 : 0;
+      snapshot[i] = on;
+      spawnT[i] = on ? (reducedMotion || !populated ? 1 : 0.2 + Math.random() * 0.6) : 1;
+    }
+  }
+
+  function clearGrid() {
+    sim.clear();
+    bgDirty = true;
+    resetVisuals(false);
     acc = 0;
     history = [0];
-    clearTimeout(reseedTimer);
-    reseedPending = false;
     updateHud();
     drawSpark();
+    requestFrame();
   }
 
-  function plant(r, c) {
-    const i = idx(r, c);
-    alive[i] = 1;
-    age[i] = 1;
-    spawnT[i] = 0.35;
-    fadeT[i] = 0;
-  }
-
-  function seedRandom(density, opts) {
+  function startScenario(name, opts) {
     opts = opts || {};
-    clearGrid();
-    if (opts.newCycle) cycle++;
-    for (let i = 0; i < N; i++) {
-      if (Math.random() < density) {
-        alive[i] = 1;
-        age[i] = 1;
-        spawnT[i] = 0.2 + Math.random() * 0.6;
-      }
-    }
-    recount();
-    history = [pop];
-    if (opts.resume !== false) playing = true;
+    sim.startScenario(name);
+    bgDirty = true;
+    resetVisuals(true);
+    acc = 0;
+    history = [sim.population];
+    playing = opts.resume !== false && !reducedMotion;
     updateHud();
     drawSpark();
-  }
-
-  function applyPreset(name) {
-    clearGrid();
-    cycle++;
-    const cr = Math.floor(ROWS / 2);
-    const cc = Math.floor(COLS / 2);
-    if (name === 'block') {
-      plant(cr, cc); plant(cr, cc + 1); plant(cr + 1, cc); plant(cr + 1, cc + 1);
-    } else if (name === 'glider') {
-      plant(cr, cc + 1);
-      plant(cr + 1, cc + 2);
-      plant(cr + 2, cc);
-      plant(cr + 2, cc + 1);
-      plant(cr + 2, cc + 2);
-    } else {
-      for (let k = 0; k < 20; k++) {
-        plant(cr + Math.floor(Math.random() * 6) - 3, cc + Math.floor(Math.random() * 6) - 3);
-      }
-    }
-    recount();
-    history = [pop];
-    playing = true;
-    updateHud();
-    drawSpark();
+    requestFrame();
   }
 
   /* ---------- simulation ---------- */
 
-  function spawnCandidates(i) {
-    const r = (i / COLS) | 0;
-    const c = i % COLS;
-    const out = [];
-    for (let dr = -1; dr <= 1; dr++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        if (!dr && !dc) continue;
-        const j = idx(r + dr, c + dc);
-        if (!alive[j]) out.push(j);
+  function syncVisuals() {
+    for (let i = 0; i < N; i++) {
+      const on = alive[i] ? 1 : 0;
+      if (on && !snapshot[i]) {
+        spawnT[i] = reducedMotion ? 1 : 0;
+        fadeT[i] = 0;
+      } else if (on) {
+        spawnT[i] = 1;
+        fadeT[i] = 0;
+      } else if (snapshot[i]) {
+        spawnT[i] = 1;
+        fadeT[i] = reducedMotion ? 0 : 1;
       }
+      snapshot[i] = on;
     }
-    if (out.length) return out;
-    for (let dr = -2; dr <= 2; dr++) {
-      for (let dc = -2; dc <= 2; dc++) {
-        if (Math.max(Math.abs(dr), Math.abs(dc)) < 2) continue;
-        const j = idx(r + dr, c + dc);
-        if (!alive[j]) out.push(j);
-      }
-    }
-    return out;
   }
 
   function step() {
-    counts.fill(0);
-    nextAlive.fill(0);
-    birthFlag.fill(0);
-
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const i = r * COLS + c;
-        if (!alive[i]) continue;
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (!dr && !dc) continue;
-            counts[idx(r + dr, c + dc)]++;
-          }
-        }
-      }
-    }
-
-    let born = 0;
-    let died = 0;
-    let birthCount = 0;
-
-    for (let i = 0; i < N; i++) {
-      if (!alive[i]) continue;
-      const k = counts[i];
-      if (k === 2 || k === 3) {
-        nextAlive[i] = 1;
-        const cands = spawnCandidates(i);
-        if (cands.length) {
-          const p = cands[(Math.random() * cands.length) | 0];
-          if (!birthFlag[p]) {
-            birthFlag[p] = 1;
-            birthList[birthCount++] = p;
-          }
-        }
-      } else {
-        died++;
-        fadeT[i] = 1;
-      }
-    }
-
-    for (let b = 0; b < birthCount; b++) nextAlive[birthList[b]] = 1;
-
-    for (let i = 0; i < N; i++) {
-      if (nextAlive[i]) {
-        if (!alive[i]) {
-          age[i] = 1;
-          spawnT[i] = 0;
-          fadeT[i] = 0;
-          born++;
-        } else {
-          if (age[i] < 60000) age[i]++;
-          spawnT[i] = 1;
-          fadeT[i] = 0;
-        }
-      }
-      alive[i] = nextAlive[i];
-    }
-
-    round++;
-    births = born;
-    deaths = died;
-    recount();
+    const event = sim.step();
+    bgDirty = true;
+    syncVisuals();
     updateHud();
     pushHistory();
-    if (pop === 0) onExtinction();
-  }
-
-  function onExtinction() {
-    if (reseedPending) return;
-    if (!autoReseed) {
+    if (event.immigrated) {
+      showToast('外来迁入 · ' + event.immigrated + ' 个个体进入生态缸', 2600);
+    }
+    if (sim.population === 0 && !immigrationOn) {
       playing = false;
       updateHud();
-      showToast('这一代归于寂静 · 点击「随机播种」重新开始', 3600);
-      return;
+      showToast('封闭的生态缸已灭绝 · 打开「外来迁入」或重新投放', 3600);
     }
-    reseedPending = true;
-    showToast('这一代归于寂静 · 新的生命正在萌发', 3000);
-    clearTimeout(reseedTimer);
-    reseedTimer = setTimeout(() => {
-      reseedPending = false;
-      if (pop === 0 && autoReseed) {
-        seedRandom(0.2, { newCycle: true, resume: false });
-        showToast('第 ' + cycle + ' 代 · 生命重新萌发', 2200);
-      }
-    }, 1500);
+    return event;
   }
 
   /* ---------- rendering ---------- */
@@ -914,8 +864,14 @@
   function render() {
     ctx.clearRect(0, 0, cssW, cssH);
     if (!cssW || !cssH) return;
+    renderCount++;
 
-    ctx.strokeStyle = 'rgba(170, 230, 180, .055)';
+    /* 1. 资源培养基底 */
+    paintSubstrate();
+    ctx.drawImage(bgCanvas, 0, 0, cssW, cssH);
+
+    /* 2. 极淡网格线，便于读取格子位置 */
+    ctx.strokeStyle = 'rgba(200, 240, 220, .045)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let c = 1; c < COLS; c++) {
@@ -930,6 +886,7 @@
     }
     ctx.stroke();
 
+    /* 3. 死亡残影（短促淡出，不参与资源基底） */
     for (let i = 0; i < N; i++) {
       if (alive[i] || fadeT[i] <= 0) continue;
       const r = (i / COLS) | 0;
@@ -942,20 +899,29 @@
       ctx.stroke();
     }
 
+    /* 4. 存活个体：按能量档位取色，形状独立于基底 */
     for (let i = 0; i < N; i++) {
       if (!alive[i]) continue;
       const r = (i / COLS) | 0;
       const c = i % COLS;
-      const t = Math.min(1, (age[i] - 1) / 18);
+      const t = Math.max(0, Math.min(1, (energy[i] - EN_FLOOR) / EN_SPAN));
       const band = Math.min(BANDS - 1, (t * (BANDS - 1) + 0.5) | 0);
       const s = spawnT[i] < 1 ? 0.5 + 0.5 * easeOutCubic(spawnT[i]) : 1;
-      const size = cellW * s;
+      const size = cellW * 0.9 * s;
       ctx.drawImage(
         sprites[band],
         c * cellW + (cellW - size) / 2,
         r * cellH + (cellH - size) / 2,
         size, size
       );
+      /* 低能量个体加一圈冷色描边，避免与暖色基底混淆 */
+      if (t < 0.28) {
+        const inset = cellW * 0.18;
+        ctx.strokeStyle = `rgba(150, 226, 236, ${(0.32 * (1 - t / 0.28)).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        roundRect(ctx, c * cellW + inset, r * cellH + inset, cellW - inset * 2, cellH - inset * 2, cellW * 0.2);
+        ctx.stroke();
+      }
     }
 
     if (hover >= 0 && !alive[hover]) {
@@ -978,7 +944,8 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
     g.clearRect(0, 0, w, h);
-    if (history.length < 2) {
+    const pts0 = history.length > 140 ? history.slice(-140) : history;
+    if (pts0.length < 2) {
       g.strokeStyle = 'rgba(198, 242, 106, .14)';
       g.setLineDash([3, 5]);
       g.beginPath();
@@ -990,9 +957,9 @@
     }
 
     let max = 10;
-    for (const v of history) if (v > max) max = v;
-    const pts = history.map((v, i) => [
-      i / (history.length - 1) * w,
+    for (const v of pts0) if (v > max) max = v;
+    const pts = pts0.map((v, i) => [
+      i / (pts0.length - 1) * w,
       h - 4 - (v / max) * (h - 10)
     ]);
 
@@ -1023,7 +990,24 @@
 
   /* ---------- frame loop ---------- */
 
+  let rafId = 0;
+  let renderCount = 0;
+
+  function tweensActive() {
+    for (let i = 0; i < N; i++) {
+      if (alive[i] && spawnT[i] < 1) return true;
+      if (fadeT[i] > 0) return true;
+    }
+    return false;
+  }
+
+  /* 只在需要时预约帧：播放中，或仍有缩放/淡出补间在跑 */
+  function requestFrame() {
+    if (!rafId) rafId = requestAnimationFrame(frame);
+  }
+
   function frame(now) {
+    rafId = 0;
     const dt = Math.min(now - lastFrame || 16, 120);
     lastFrame = now;
 
@@ -1036,7 +1020,7 @@
       }
     }
 
-    if (playing && !reseedPending) {
+    if (playing) {
       acc += dt;
       if (acc >= stepMs) {
         acc %= stepMs;
@@ -1045,7 +1029,7 @@
     }
 
     render();
-    requestAnimationFrame(frame);
+    if (playing || tweensActive()) requestFrame();
   }
 
   /* ---------- interaction ---------- */
@@ -1061,52 +1045,70 @@
   }
 
   let painting = false;
-  let paintValue = 1;
+  let paintMode = 'add';
+  let lastPainted = -1;
 
   function hideHint() {
     hint.classList.add('gone');
     clearTimeout(hintTimer);
   }
 
+  /* 一次拖动只走一种模式：投放只填空位，擦除只移除活细胞，互不反向 */
   function paintCell(i) {
     if (i < 0) return;
-    if (paintValue) {
-      alive[i] = 1;
-      age[i] = 1;
-      spawnT[i] = 0.5;
+    if (paintMode === 'add') {
+      if (!sim.inoculate(i)) return;
+      spawnT[i] = reducedMotion ? 1 : 0.5;
       fadeT[i] = 0;
+      snapshot[i] = 1;
     } else {
-      alive[i] = 0;
-      fadeT[i] = 0.9;
+      if (!sim.remove(i)) return;
+      spawnT[i] = 1;
+      fadeT[i] = reducedMotion ? 0 : 0.9;
+      snapshot[i] = 0;
     }
-    recount();
     updateHud();
+    requestFrame();
   }
 
   canvas.addEventListener('pointerdown', (e) => {
     const i = cellAt(e);
     if (i < 0) return;
-    canvas.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'touch') e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 合成事件没有真实指针 id 时忽略 */ }
     painting = true;
-    paintValue = alive[i] ? 0 : 1;
+    paintMode = alive[i] ? 'erase' : 'add';
+    lastPainted = i;
     paintCell(i);
     hideHint();
   });
 
   canvas.addEventListener('pointermove', (e) => {
     const i = cellAt(e);
-    hover = i;
-    if (painting) paintCell(i);
+    if (i !== hover) {
+      hover = i;
+      requestFrame();
+    }
+    if (!painting) return;
+    if (i < 0) {           /* 拖出棋盘即取消本次绘制 */
+      endPaint();
+      return;
+    }
+    if (i === lastPainted) return;
+    lastPainted = i;
+    paintCell(i);
   });
 
   function endPaint() {
     painting = false;
+    lastPainted = -1;
   }
   canvas.addEventListener('pointerup', endPaint);
   canvas.addEventListener('pointercancel', endPaint);
   canvas.addEventListener('pointerleave', () => {
     hover = -1;
     endPaint();
+    requestFrame();
   });
 
   /* ---------- controls ---------- */
@@ -1115,33 +1117,40 @@
     playing = !playing;
     acc = 0;
     updateHud();
+    requestFrame();
   });
 
   document.getElementById('stepBtn').addEventListener('click', () => {
     step();
     acc = 0;
+    requestFrame();
   });
 
   document.getElementById('seedBtn').addEventListener('click', () => {
-    seedRandom(0.2, { newCycle: true });
+    startScenario('random');
   });
 
-  document.getElementById('reseedToggle').addEventListener('change', (e) => {
-    autoReseed = e.target.checked;
-    if (!autoReseed) {
-      clearTimeout(reseedTimer);
-      reseedPending = false;
+  immigrationToggle.addEventListener('change', (e) => {
+    immigrationOn = e.target.checked;
+    sim.setImmigration(immigrationOn);
+    if (!immigrationOn && sim.population === 0) {
+      playing = false;
+      acc = 0;
+      showToast('封闭的生态缸已灭绝 · 重新开启「外来迁入」或手动投放', 3600);
     }
+    updateHud();
+    requestFrame();
   });
 
   document.getElementById('clearBtn').addEventListener('click', () => {
     clearGrid();
     playing = false;
     updateHud();
+    requestFrame();
   });
 
   document.querySelectorAll('[data-preset]').forEach((btn) => {
-    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    btn.addEventListener('click', () => startScenario(btn.dataset.preset));
   });
 
   function setSpeed(v) {
@@ -1151,34 +1160,42 @@
   }
   speedInput.addEventListener('input', () => setSpeed(+speedInput.value));
 
+  function isInteractiveTarget(t) {
+    return t instanceof Element && !!t.closest('input, button, select, textarea, a, [role="button"], [role="switch"], [contenteditable="true"]');
+  }
+
   window.addEventListener('keydown', (e) => {
-    if (e.target instanceof HTMLInputElement) return;
+    if (e.repeat) return;
+    if (isInteractiveTarget(e.target)) return;
     if (e.code === 'Space') {
       e.preventDefault();
       playing = !playing;
       acc = 0;
       updateHud();
+      requestFrame();
     } else if (e.key === 'n' || e.key === 'N' || e.key === 'ArrowRight') {
       e.preventDefault();
       step();
       acc = 0;
+      requestFrame();
     } else if (e.key === 'r' || e.key === 'R') {
-      seedRandom(0.2, { newCycle: true });
+      startScenario('random');
     } else if (e.key === 'c' || e.key === 'C') {
       clearGrid();
       playing = false;
       updateHud();
+      requestFrame();
     }
   });
 
   /* ---------- boot ---------- */
 
   setSpeed(+speedInput.value);
-  seedRandom(0.2);
+  startScenario('uniform');
   resize();
   requestAnimationFrame((t) => {
     lastFrame = t;
-    requestAnimationFrame(frame);
+    requestFrame();
   });
   setTimeout(hideHint, 9000);
 })();
